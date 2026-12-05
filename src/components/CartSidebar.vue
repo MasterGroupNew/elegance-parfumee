@@ -26,7 +26,7 @@
       <div v-else class="space-y-4">
         <div v-for="item in cartStore.items" :key="item.id"
           class="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg">
-          <img :src="item.image || 'https://via.placeholder.com/100'" :alt="item.name"
+          <img :src="item.image || '/placeholder.svg'" :alt="item.name"
             class="w-16 h-16 object-cover rounded">
           <div class="flex-1">
             <h4 class="font-medium text-sm">{{ item.name }}</h4>

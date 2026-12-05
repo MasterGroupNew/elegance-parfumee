@@ -126,7 +126,7 @@ export default {
         const [commandesRes, produitsRes, usersRes] = await Promise.all([
           fetch('https://luxeparfum-backend.onrender.com/api/orders/get_orders', { headers }),
           fetch('https://luxeparfum-backend.onrender.com/api/products/get_product', { headers }),
-          fetch('https://luxeparfum-backend.onrender.com/api/auth/get_users', { headers })
+          fetch('https://luxeparfum-backend.onrender.com/api/auth/getUsersByRole/user', { headers })
         ])
 
         // Commandes

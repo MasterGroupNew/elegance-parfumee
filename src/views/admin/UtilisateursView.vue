@@ -274,9 +274,11 @@ export default {
     },
 
     async chargerUtilisateurs() {
+      const authStore = useAuthStore()
       try {
         const response = await fetch(
-          'https://luxeparfum-backend.onrender.com/api/auth/getUsersByRole/user'
+          'https://luxeparfum-backend.onrender.com/api/auth/getUsersByRole/user',
+          { headers: { 'Authorization': `Bearer ${authStore.token}` } }
         )
         if (response.ok) {
           const data = await response.json()
@@ -301,11 +303,12 @@ export default {
     async supprimerUtilisateur() {
       if (!this.utilisateurASupprimer) return
       this.chargementSuppression = true
+      const authStore = useAuthStore()
 
       try {
         const response = await fetch(
           `https://luxeparfum-backend.onrender.com/api/auth/deleteUser/${this.utilisateurASupprimer.id}`,
-          { method: 'DELETE' }
+          { method: 'DELETE', headers: { 'Authorization': `Bearer ${authStore.token}` } }
         )
         const data = await response.json()
 

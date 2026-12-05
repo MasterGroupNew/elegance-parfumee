@@ -210,7 +210,7 @@
                   class="flex items-center space-x-3"
                 >
                   <img
-                    :src="item.image || 'https://via.placeholder.com/60'"
+                    :src="item.image || '/placeholder.svg'"
                     :alt="item.name"
                     class="w-14 h-14 object-cover rounded-lg flex-shrink-0"
                   >

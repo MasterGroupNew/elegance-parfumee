@@ -58,7 +58,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
           <img
-            :src="produitSelectionne.imagePath || 'https://via.placeholder.com/400'"
+            :src="produitSelectionne.imagePath || '/placeholder.svg'"
             :alt="produitSelectionne.nom"
             class="w-full h-80 object-cover rounded-lg shadow-md"
           >

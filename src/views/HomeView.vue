@@ -46,7 +46,7 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
-          <img :src="produitSelectionne.imagePath || 'https://via.placeholder.com/400'" :alt="produitSelectionne.nom"
+          <img :src="produitSelectionne.imagePath || '/placeholder.svg'" :alt="produitSelectionne.nom"
             class="w-full h-80 object-cover rounded-lg shadow-md">
           <div>
             <h2 class="text-3xl font-bold text-gray-800 mb-2">{{ produitSelectionne.nom }}</h2>

@@ -55,10 +55,10 @@
               <td class="px-6 py-4">
                 <div class="flex items-center space-x-3">
                   <img
-                    :src="produit.imagePath || 'https://via.placeholder.com/50'"
+                    :src="produit.imagePath || '/placeholder.svg'"
                     :alt="produit.nom"
                     class="w-12 h-12 object-cover rounded-lg flex-shrink-0"
-                    @error="$event.target.src = 'https://via.placeholder.com/50'"
+                    @error="$event.target.src = '/placeholder.svg'"
                   >
                   <div class="min-w-0">
                     <p class="font-medium text-gray-800 truncate max-w-[180px]">{{ produit.nom }}</p>
@@ -223,7 +223,7 @@
               <!-- Tabs URL / Upload -->
               <div class="flex border border-gray-300 rounded-lg overflow-hidden mb-3">
                 <button
-                  @click="modeImage = 'url'; sourceChoisie = null; aperçuUpload = null"
+                  @click="modeImage = 'url'; sourceChoisie = null; aperçuUpload = null; fichierImage = null; if ((formProduit.imagePath || '').startsWith('data:')) formProduit.imagePath = ''"
                   :class="modeImage === 'url' ? 'bg-purple-600 text-white' : 'bg-white text-gray-600'"
                   class="flex-1 py-2 text-sm font-medium transition flex items-center justify-center gap-2"
                   type="button"
@@ -768,7 +768,8 @@ export default {
               genre: this.formProduit.genre,
               // ✅ envoie le nom de la catégorie, le backend fait findOrCreate
               categorie: this.formProduit.categorie,
-              imagePath: this.formProduit.imagePath
+              // ✅ n'envoyer que des vraies URLs (jamais un base64 resté d'un aperçu upload)
+              imagePath: /^https?:\/\//i.test(this.formProduit.imagePath || '') ? this.formProduit.imagePath.trim() : ''
             })
           })
         }

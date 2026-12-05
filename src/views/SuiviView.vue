@@ -66,7 +66,7 @@
             <div class="space-y-3">
               <div v-for="item in commande.items" :key="item.id" class="flex items-center gap-3">
                 <img
-                  :src="item.image || 'https://via.placeholder.com/100'"
+                  :src="item.image || '/placeholder.svg'"
                   :alt="item.name"
                   class="w-12 h-12 md:w-16 md:h-16 object-cover rounded flex-shrink-0"
                 >

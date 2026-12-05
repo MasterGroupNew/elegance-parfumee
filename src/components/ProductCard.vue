@@ -4,7 +4,7 @@
     <!-- Image -->
     <div class="overflow-hidden cursor-pointer h-24 sm:h-36 md:h-44" @click="$emit('voir-details', product)">
       <img
-        :src="product.imagePath || 'https://via.placeholder.com/300'"
+        :src="product.imagePath || '/placeholder.svg'"
         :alt="product.nom"
         class="w-full h-full object-cover hover:scale-105 transition"
       >

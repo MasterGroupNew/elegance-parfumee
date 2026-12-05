@@ -56,7 +56,7 @@
             >
               <div class="flex items-start sm:items-center gap-3 flex-1 min-w-0">
                 <img
-                  :src="item.image || 'https://via.placeholder.com/80'"
+                  :src="item.image || '/placeholder.svg'"
                   :alt="item.name"
                   class="w-12 h-12 md:w-16 md:h-16 object-cover rounded flex-shrink-0"
                 >

@@ -114,7 +114,7 @@
                   class="flex items-center space-x-3 p-2 bg-gray-50 rounded-lg"
                 >
                   <img
-                    :src="item.image || 'https://via.placeholder.com/50'"
+                    :src="item.image || '/placeholder.svg'"
                     :alt="item.name"
                     class="w-12 h-12 object-cover rounded"
                   >

@@ -283,9 +283,12 @@ export default {
       this.chargementModal = true
 
       try {
-        const response = await fetch('https://luxeparfum-backend.onrender.com/api/auth/register', {
+        const response = await fetch('https://luxeparfum-backend.onrender.com/api/auth/add_user', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${this.authStore.token}`
+          },
           body: JSON.stringify({
             nom: this.formAdmin.nom,
             prenoms: this.formAdmin.prenoms,
@@ -319,7 +322,7 @@ export default {
 
       try {
         const response = await fetch(
-          `https://luxeparfum-backend.onrender.com/api/auth/delete_user/${this.adminASupprimer.id}`,
+          `https://luxeparfum-backend.onrender.com/api/auth/deleteUser/${this.adminASupprimer.id}`,
           { method: 'DELETE', headers: { 'Authorization': `Bearer ${this.authStore.token}` } }
         )
 

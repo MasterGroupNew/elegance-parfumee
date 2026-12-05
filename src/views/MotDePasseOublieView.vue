@@ -208,41 +208,15 @@ export default {
       setTimeout(() => { this.toast.visible = false }, 3500)
     },
 
-    // ✅ Vérifie si le compte existe
+    // 🔒 Désactivé volontairement : l'ancien flux appelait /resetPassword avec newPassword: 'CHECK_ONLY',
+    // ce qui REMPLAÇAIT réellement le mot de passe du compte par "CHECK_ONLY" (prise de contrôle possible).
+    // Une réinitialisation publique sûre exige un code envoyé par email/SMS (voir rapport de sécurité).
+    // En attendant, l'administrateur réinitialise le mot de passe depuis l'espace admin.
     async verifierIdentifiant() {
-      if (!this.form.identifier) {
-        this.afficherToast('Veuillez entrer votre email ou numéro de téléphone')
-        return
-      }
-
-      this.chargement = true
-      try {
-        const response = await fetch(
-          'https://luxeparfum-backend.onrender.com/api/auth/resetPassword',
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              identifier: this.form.identifier,
-              newPassword: 'CHECK_ONLY'
-            })
-          }
-        )
-
-        if (response.status === 404) {
-          this.afficherToast('Aucun compte associé à cet identifiant')
-          return
-        }
-
-        // Compte trouvé → étape 2
-        this.etape = 2
-        this.afficherToast('Compte trouvé ! Choisissez un nouveau mot de passe', true)
-
-      } catch (error) {
-        this.afficherToast('Erreur réseau, réessayez plus tard')
-      } finally {
-        this.chargement = false
-      }
+      this.afficherToast(
+        'Pour des raisons de sécurité, contactez l\'administrateur de la boutique pour réinitialiser votre mot de passe.',
+        false
+      )
     },
 
     // ✅ Réinitialise le mot de passe

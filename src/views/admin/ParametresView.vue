@@ -88,6 +88,16 @@
 
         <div class="space-y-4">
           <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Mot de passe actuel</label>
+            <input
+              v-model="formPassword.actuel"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Mot de passe actuel"
+              class="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-300"
+            >
+          </div>
+          <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Nouveau mot de passe</label>
             <div class="relative">
               <input
@@ -124,7 +134,7 @@
 
           <button
             @click="changerPassword"
-            :disabled="chargementPassword || !passwordMatch || !formPassword.nouveau"
+            :disabled="chargementPassword || !passwordMatch || !formPassword.nouveau || !formPassword.actuel"
             class="w-full py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition disabled:opacity-50 flex items-center justify-center gap-2"
           >
             <Loader v-if="chargementPassword" class="w-4 h-4 animate-spin" />
@@ -156,7 +166,7 @@ export default {
   data() {
     return {
       form: { nom: '', prenoms: '', email: '', contact: '' },
-      formPassword: { nouveau: '', confirmation: '' },
+      formPassword: { actuel: '', nouveau: '', confirmation: '' },
       chargementProfil: false,
       chargementPassword: false,
       voirPassword: false,
@@ -191,7 +201,7 @@ export default {
     async sauvegarderProfil() {
       this.chargementProfil = true
       try {
-        const response = await fetch('https://luxeparfum-backend.onrender.com/api/auth/update', {
+        const response = await fetch('https://luxeparfum-backend.onrender.com/api/auth/updateProfile', {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -230,18 +240,21 @@ export default {
       const identifier = this.authStore.user?.email || this.authStore.user?.contact
 
       try {
-        const response = await fetch('https://luxeparfum-backend.onrender.com/api/auth/resetPassword', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        const response = await fetch('https://luxeparfum-backend.onrender.com/api/auth/changePassword', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${this.authStore.token}`
+          },
           body: JSON.stringify({
-            identifier,
+            currentPassword: this.formPassword.actuel,
             newPassword: this.formPassword.nouveau
           })
         })
 
         if (response.ok) {
           this.afficherToast('Mot de passe changé avec succès !', true)
-          this.formPassword = { nouveau: '', confirmation: '' }
+          this.formPassword = { actuel: '', nouveau: '', confirmation: '' }
         } else {
           this.afficherToast('Erreur lors du changement de mot de passe')
         }
