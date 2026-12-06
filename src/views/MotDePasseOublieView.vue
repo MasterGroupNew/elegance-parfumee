@@ -270,7 +270,7 @@ export default {
         } else {
           this.afficherToast(data.error || data.message || 'Impossible d\'envoyer le code, réessayez plus tard')
         }
-      } catch (error) {
+      } catch {
         this.afficherToast('Erreur réseau, réessayez plus tard')
       } finally {
         this.chargement = false
@@ -319,7 +319,7 @@ export default {
         } else {
           this.afficherToast(data.error || data.message || 'Erreur lors de la réinitialisation')
         }
-      } catch (error) {
+      } catch {
         this.afficherToast('Erreur réseau, réessayez plus tard')
       } finally {
         this.chargement = false

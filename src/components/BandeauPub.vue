@@ -57,7 +57,7 @@ export default {
           const liste = await response.json()
           this.pubActive = Array.isArray(liste) && liste.length ? liste[0] : null
         }
-      } catch (error) {
+      } catch {
         // Silencieux → adblocker ou endpoint pas encore créé
         this.pubActive = null
       }

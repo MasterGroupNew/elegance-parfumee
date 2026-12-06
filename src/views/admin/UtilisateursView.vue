@@ -319,7 +319,7 @@ export default {
         } else {
           this.afficherToast(data.message || 'Erreur lors de la suppression')
         }
-      } catch (error) {
+      } catch {
         this.afficherToast('Erreur réseau')
       } finally {
         this.chargementSuppression = false
@@ -353,7 +353,7 @@ export default {
           const data = await response.json()
           this.afficherToast(data.message || 'Erreur modification')
         }
-      } catch (error) {
+      } catch {
         this.afficherToast('Erreur réseau')
       }
     },

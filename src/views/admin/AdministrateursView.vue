@@ -312,7 +312,7 @@ export default {
           const data = await response.json()
           this.afficherToast(data.error || 'Erreur lors de la création')
         }
-      } catch (error) {
+      } catch {
         this.afficherToast('Erreur réseau')
       } finally {
         this.chargementModal = false
@@ -337,7 +337,7 @@ export default {
         } else {
           this.afficherToast('Erreur lors de la suppression')
         }
-      } catch (error) {
+      } catch {
         this.afficherToast('Erreur réseau')
       } finally {
         this.chargementSuppression = false

@@ -416,7 +416,7 @@ export default {
         } else {
           this.afficherToast('Erreur lors de la sauvegarde')
         }
-      } catch (error) {
+      } catch {
         this.afficherToast('Erreur réseau')
       } finally {
         this.chargementModal = false
@@ -441,7 +441,7 @@ export default {
           pub.actif = !pub.actif
           this.afficherToast(pub.actif ? 'Pub activée !' : 'Pub désactivée !', true)
         }
-      } catch (error) {
+      } catch {
         this.afficherToast('Erreur réseau')
       }
     },
@@ -461,7 +461,7 @@ export default {
           this.pubASupprimer = null
           await this.chargerPublicites()
         }
-      } catch (error) {
+      } catch {
         this.afficherToast('Erreur réseau')
       } finally {
         this.chargementSuppression = false

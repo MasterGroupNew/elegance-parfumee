@@ -349,7 +349,7 @@ export default {
           const data = await response.json()
           this.afficherToast(data.error || 'Erreur lors de la mise à jour')
         }
-      } catch (error) {
+      } catch {
         this.afficherToast('Erreur réseau')
       } finally {
         this.chargementStatut = null

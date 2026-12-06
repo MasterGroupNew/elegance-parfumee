@@ -264,7 +264,7 @@ export default {
         } else {
           this.afficherToast(data.error || 'Erreur lors de la mise à jour')
         }
-      } catch (error) {
+      } catch {
         this.afficherToast('Erreur réseau, réessayez plus tard')
       } finally {
         this.chargement = false
@@ -313,7 +313,7 @@ export default {
         } else {
           this.afficherToast(data.error || 'Erreur lors de la modification')
         }
-      } catch (error) {
+      } catch {
         this.afficherToast('Erreur réseau, réessayez plus tard')
       } finally {
         this.chargementPassword = false

@@ -216,14 +216,13 @@ export default {
         })
 
         if (response.ok) {
-          const data = await response.json()
           // Mettre à jour le store
           this.authStore.user = { ...this.authStore.user, ...this.form }
           this.afficherToast('Profil mis à jour avec succès !', true)
         } else {
           this.afficherToast('Erreur lors de la mise à jour')
         }
-      } catch (error) {
+      } catch {
         this.afficherToast('Erreur réseau')
       } finally {
         this.chargementProfil = false
@@ -237,8 +236,6 @@ export default {
       }
 
       this.chargementPassword = true
-      const identifier = this.authStore.user?.email || this.authStore.user?.contact
-
       try {
         const response = await fetch('https://luxeparfum-backend.onrender.com/api/auth/changePassword', {
           method: 'PUT',
@@ -258,7 +255,7 @@ export default {
         } else {
           this.afficherToast('Erreur lors du changement de mot de passe')
         }
-      } catch (error) {
+      } catch {
         this.afficherToast('Erreur réseau')
       } finally {
         this.chargementPassword = false
