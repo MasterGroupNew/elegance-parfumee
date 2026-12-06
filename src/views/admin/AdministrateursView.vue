@@ -131,7 +131,7 @@
               >
             </div>
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>
               <input
                 v-model="formAdmin.email"
                 type="email"
@@ -145,7 +145,7 @@
                 <input
                   v-model="formAdmin.password"
                   :type="voirPassword ? 'text' : 'password'"
-                  placeholder="Mot de passe"
+                  placeholder="Mot de passe (min. 8 caractères)"
                   class="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-300 pr-10"
                 >
                 <button
@@ -275,8 +275,12 @@ export default {
     },
 
     async ajouterAdmin() {
-      if (!this.formAdmin.nom || !this.formAdmin.contact || !this.formAdmin.password) {
-        this.afficherToast('Veuillez remplir tous les champs obligatoires')
+      if (!this.formAdmin.nom || !this.formAdmin.prenoms || !this.formAdmin.contact || !this.formAdmin.email || !this.formAdmin.password) {
+        this.afficherToast('Veuillez remplir tous les champs obligatoires (nom, prénoms, contact, email, mot de passe)')
+        return
+      }
+      if (this.formAdmin.password.length < 8) {
+        this.afficherToast('Le mot de passe doit contenir au moins 8 caractères')
         return
       }
 

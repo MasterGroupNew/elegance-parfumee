@@ -44,12 +44,12 @@
         </div>
 
         <button
-          @click="verifierIdentifiant"
+          @click="demanderCode"
           :disabled="chargement"
           class="w-full py-3 px-4 rounded-md text-sm font-medium text-white bg-purple-700 hover:bg-purple-800 transition disabled:opacity-50 flex items-center justify-center gap-2"
         >
           <Loader v-if="chargement" class="w-4 h-4 animate-spin" />
-          {{ chargement ? 'Vérification...' : 'Continuer' }}
+          {{ chargement ? 'Envoi du code...' : 'Recevoir le code par email' }}
         </button>
       </div>
 
@@ -59,12 +59,37 @@
         <!-- Info compte trouvé -->
         <div class="bg-purple-50 border border-purple-200 text-purple-700 px-4 py-3 rounded-lg text-sm flex items-center gap-2">
           <UserCheck class="w-4 h-4 flex-shrink-0" />
-          Compte trouvé pour <strong>{{ form.identifier }}</strong>
+          <span>
+            Si un compte correspond à <strong>{{ form.identifier }}</strong>, un code à 6 chiffres vient d'être
+            envoyé à son adresse email (valable 10 minutes). Pensez à vérifier vos courriers indésirables.
+          </span>
+        </div>
+
+        <!-- Code reçu par email -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Code de vérification</label>
+          <input
+            v-model="form.code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            placeholder="123456"
+            class="block w-full px-3 py-3 text-center text-2xl tracking-[0.5em] font-semibold border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-purple-400"
+          >
+          <button
+            @click="renvoyerCode"
+            :disabled="chargement || attente > 0"
+            type="button"
+            class="mt-2 text-xs text-purple-600 hover:text-purple-800 disabled:text-gray-400 disabled:cursor-not-allowed"
+          >
+            {{ attente > 0 ? `Renvoyer le code dans ${attente} s` : 'Renvoyer le code' }}
+          </button>
         </div>
 
         <!-- Nouveau mot de passe -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Nouveau mot de passe</label>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Nouveau mot de passe <span class="text-gray-400 font-normal">(8 caractères minimum)</span></label>
           <div class="relative">
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <Lock class="w-4 h-4 text-gray-400" />
@@ -186,10 +211,13 @@ export default {
       etape: 1,
       form: {
         identifier: '',
+        code: '',
         newPassword: '',
         confirmPassword: ''
       },
       chargement: false,
+      attente: 0,
+      minuteur: null,
       voirPassword: false,
       voirConfirm: false,
       toast: { visible: false, message: '', succes: false }
@@ -198,9 +226,12 @@ export default {
   computed: {
     sousTitre() {
       if (this.etape === 1) return 'Entrez votre email ou numéro de téléphone'
-      if (this.etape === 2) return 'Choisissez un nouveau mot de passe'
+      if (this.etape === 2) return 'Saisissez le code reçu et votre nouveau mot de passe'
       return 'Opération réussie'
     }
+  },
+  beforeUnmount() {
+    clearInterval(this.minuteur)
   },
   methods: {
     afficherToast(message, succes = false) {
@@ -208,25 +239,61 @@ export default {
       setTimeout(() => { this.toast.visible = false }, 3500)
     },
 
-    // 🔒 Désactivé volontairement : l'ancien flux appelait /resetPassword avec newPassword: 'CHECK_ONLY',
-    // ce qui REMPLAÇAIT réellement le mot de passe du compte par "CHECK_ONLY" (prise de contrôle possible).
-    // Une réinitialisation publique sûre exige un code envoyé par email/SMS (voir rapport de sécurité).
-    // En attendant, l'administrateur réinitialise le mot de passe depuis l'espace admin.
-    async verifierIdentifiant() {
-      this.afficherToast(
-        'Pour des raisons de sécurité, contactez l\'administrateur de la boutique pour réinitialiser votre mot de passe.',
-        false
-      )
+    demarrerAttente(secondes = 60) {
+      this.attente = secondes
+      clearInterval(this.minuteur)
+      this.minuteur = setInterval(() => {
+        this.attente--
+        if (this.attente <= 0) clearInterval(this.minuteur)
+      }, 1000)
     },
 
-    // ✅ Réinitialise le mot de passe
+    // Étape 1 : demande d'un code (réponse identique que le compte existe ou non)
+    async demanderCode() {
+      if (!this.form.identifier.trim()) {
+        this.afficherToast('Veuillez entrer votre email ou numéro de téléphone')
+        return
+      }
+
+      this.chargement = true
+      try {
+        const response = await fetch('https://luxeparfum-backend.onrender.com/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: this.form.identifier.trim() })
+        })
+        const data = await response.json().catch(() => ({}))
+
+        if (response.ok) {
+          this.etape = 2
+          this.demarrerAttente()
+        } else {
+          this.afficherToast(data.error || data.message || 'Impossible d\'envoyer le code, réessayez plus tard')
+        }
+      } catch (error) {
+        this.afficherToast('Erreur réseau, réessayez plus tard')
+      } finally {
+        this.chargement = false
+      }
+    },
+
+    async renvoyerCode() {
+      await this.demanderCode()
+      if (this.etape === 2) this.afficherToast('Si le compte existe, un nouveau code a été envoyé.', true)
+    },
+
+    // Étape 2 : code + nouveau mot de passe
     async reinitialiser() {
+      if (!/^\d{6}$/.test(this.form.code.trim())) {
+        this.afficherToast('Entrez le code à 6 chiffres reçu par email')
+        return
+      }
       if (!this.form.newPassword) {
         this.afficherToast('Veuillez entrer un nouveau mot de passe')
         return
       }
-      if (this.form.newPassword.length < 6) {
-        this.afficherToast('Le mot de passe doit contenir au moins 6 caractères')
+      if (this.form.newPassword.length < 8) {
+        this.afficherToast('Le mot de passe doit contenir au moins 8 caractères')
         return
       }
       if (this.form.newPassword !== this.form.confirmPassword) {
@@ -236,26 +303,22 @@ export default {
 
       this.chargement = true
       try {
-        const response = await fetch(
-          'https://luxeparfum-backend.onrender.com/api/auth/resetPassword',
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              identifier: this.form.identifier,  // ✅ un seul champ
-              newPassword: this.form.newPassword
-            })
-          }
-        )
-
-        const data = await response.json()
+        const response = await fetch('https://luxeparfum-backend.onrender.com/api/auth/reset-password-with-code', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            identifier: this.form.identifier.trim(),
+            code: this.form.code.trim(),
+            newPassword: this.form.newPassword
+          })
+        })
+        const data = await response.json().catch(() => ({}))
 
         if (response.ok) {
           this.etape = 3
         } else {
           this.afficherToast(data.error || data.message || 'Erreur lors de la réinitialisation')
         }
-
       } catch (error) {
         this.afficherToast('Erreur réseau, réessayez plus tard')
       } finally {

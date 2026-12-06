@@ -715,7 +715,7 @@ export default {
       if (
         !this.formProduit.nom ||
         !this.formProduit.prix ||
-        !this.formProduit.quantite ||
+        this.formProduit.quantite === '' || this.formProduit.quantite === null || this.formProduit.quantite === undefined ||
         !this.formProduit.genre ||
         !this.formProduit.categorie
       ) {

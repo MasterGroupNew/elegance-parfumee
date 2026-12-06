@@ -18,11 +18,19 @@ export const useCartStore = defineStore('cart', {
 
   actions: {
     // Ajouter au panier
+    // Retourne false si le produit est en rupture ou si le stock disponible est déjà dans le panier
     ajouterProduit(product) {
       const id = String(product._id || product.id)
       const existant = this.items.find(i => i.id === id)
+      const stock = Number.isFinite(Number(product.quantite)) && product.quantite !== null
+        ? Number(product.quantite)
+        : null
+
+      if (stock !== null && stock <= 0) return false
 
       if (existant) {
+        if (stock !== null) existant.stock = stock
+        if (existant.stock != null && existant.quantity >= existant.stock) return false
         existant.quantity++
       } else {
         this.items.push({
@@ -30,16 +38,19 @@ export const useCartStore = defineStore('cart', {
           name: product.nom,
           price: product.prix,
           image: product.imagePath || '',
+          stock,
           quantity: 1
         })
       }
       this.sauvegarder()
+      return true
     },
 
     // Augmenter quantité
     augmenter(id) {
       const item = this.items.find(i => i.id === String(id))
       if (item) {
+        if (item.stock != null && item.quantity >= item.stock) return // plafonné au stock
         item.quantity++
         this.sauvegarder()
       }

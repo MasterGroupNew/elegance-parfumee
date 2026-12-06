@@ -73,7 +73,7 @@
           <!-- Email -->
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">
-              Email <span class="text-gray-400">(facultatif)</span>
+              Email <span class="text-gray-400">(nécessaire pour récupérer votre mot de passe)</span>
             </label>
             <input
               v-model="form.email"
@@ -90,7 +90,7 @@
               <input
                 v-model="form.password"
                 :type="voirPassword ? 'text' : 'password'"
-                placeholder="••••••••"
+                placeholder="8 caractères minimum"
                 class="block w-full px-3 py-3 pr-10 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-purple-400"
               >
               <button
@@ -158,12 +158,16 @@ export default {
     },
 
     validerFormulaire() {
-      if (!this.form.nom || !this.form.prenoms || !this.form.contact || !this.form.password) {
+      if (!this.form.nom || !this.form.prenoms || !this.form.contact || !this.form.email || !this.form.password) {
         this.afficherToast('Veuillez remplir tous les champs obligatoires')
         return false
       }
-      if (this.form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.form.email)) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.form.email)) {
         this.afficherToast('Adresse e-mail invalide')
+        return false
+      }
+      if (this.form.password.length < 8) {
+        this.afficherToast('Le mot de passe doit contenir au moins 8 caractères')
         return false
       }
       return true
@@ -182,7 +186,7 @@ export default {
             nom: this.form.nom,
             prenoms: this.form.prenoms,
             contact: this.form.contact,
-            email: this.form.email || null,
+            email: this.form.email.trim(),
             password: this.form.password,
             role: 'user'
           })

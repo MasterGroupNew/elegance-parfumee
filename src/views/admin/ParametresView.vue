@@ -103,7 +103,7 @@
               <input
                 v-model="formPassword.nouveau"
                 :type="voirPassword ? 'text' : 'password'"
-                placeholder="Nouveau mot de passe (min. 6 caractères)"
+                placeholder="Nouveau mot de passe (min. 8 caractères)"
                 class="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-300 pr-10"
               >
               <button @click="voirPassword = !voirPassword" type="button" class="absolute right-3 top-3.5 text-gray-400">
@@ -231,8 +231,8 @@ export default {
     },
 
     async changerPassword() {
-      if (this.formPassword.nouveau.length < 6) {
-        this.afficherToast('Le mot de passe doit contenir au moins 6 caractères')
+      if (this.formPassword.nouveau.length < 8) {
+        this.afficherToast('Le mot de passe doit contenir au moins 8 caractères')
         return
       }
 

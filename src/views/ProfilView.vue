@@ -109,7 +109,7 @@
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Nouveau mot de passe</label>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Nouveau mot de passe <span class="text-gray-400 font-normal">(8 caractères minimum)</span></label>
               <div class="relative">
                 <input
                   v-model="password.nouveau"
@@ -280,8 +280,8 @@ export default {
         this.afficherToast('Veuillez entrer un nouveau mot de passe')
         return
       }
-      if (this.password.nouveau.length < 6) {
-        this.afficherToast('Le mot de passe doit contenir au moins 6 caractères')
+      if (this.password.nouveau.length < 8) {
+        this.afficherToast('Le mot de passe doit contenir au moins 8 caractères')
         return
       }
       if (this.password.nouveau !== this.password.confirm) {

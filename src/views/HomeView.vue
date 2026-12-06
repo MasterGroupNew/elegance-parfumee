@@ -62,10 +62,10 @@
               }}
             </p>
             <div class="flex gap-3">
-              <button @click="ajouterAuPanierEtFermer"
-                class="flex flex-1 bg-purple-600 hover:bg-purple-700 text-white py-3 px-6 rounded-lg font-medium transition"
+              <button @click="ajouterAuPanierEtFermer" :disabled="produitEnRupture"
+                class="flex flex-1 bg-purple-600 hover:bg-purple-700 text-white py-3 px-6 rounded-lg font-medium transition disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed"
                 type="button">
-                <ShoppingCart class="w-5 h-5 mr-1"></ShoppingCart>Ajouter au panier
+                <ShoppingCart class="w-5 h-5 mr-1"></ShoppingCart>{{ produitEnRupture ? 'Rupture de stock' : 'Ajouter au panier' }}
               </button>
               <button @click="fermerModal"
                 class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 py-3 px-6 rounded-lg font-medium transition"
@@ -172,6 +172,12 @@ export default {
   async mounted() {
     await this.chargerProduits()
   },
+  computed: {
+    produitEnRupture() {
+      const q = this.produitSelectionne?.quantite
+      return q !== undefined && q !== null && Number(q) <= 0
+    }
+  },
   methods: {
     async chargerProduits() {
       try {
@@ -186,7 +192,9 @@ export default {
     },
     ajouterAuPanier(product) {
       const cartStore = useCartStore()
-      cartStore.ajouterProduit(product)
+      if (!cartStore.ajouterProduit(product)) {
+        alert(`Stock maximum atteint pour « ${product.nom} ».`)
+      }
       //alert(`✅ ${product.nom} ajouté au panier !`)
     },
     voirDetails(product) {
