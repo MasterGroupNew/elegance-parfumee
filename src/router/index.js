@@ -109,9 +109,9 @@ const routes = [
     meta: { requiresAuth: true, requiresAdmin: true }
   },
   {
-    path: '/admin/publicites',
-    name: 'adminPublicites',
-    component: () => import('../views/admin/PublicitesView.vue'),
+    path: '/admin/bandeaux',
+    name: 'adminBandeaux',
+    component: () => import('../views/admin/BandeauxView.vue'),
     meta: { requiresAuth: true, requiresAdmin: true }
   },
   {

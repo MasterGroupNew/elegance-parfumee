@@ -51,7 +51,7 @@ export default {
       try {
         // Le serveur ne renvoie que les pubs actives et dans leur période de dates
         const response = await fetch(
-          'https://luxeparfum-backend.onrender.com/api/publicites/active'
+          'https://luxeparfum-backend.onrender.com/api/bandeaux/current'
         )
         if (response.ok) {
           const liste = await response.json()

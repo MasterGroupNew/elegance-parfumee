@@ -214,7 +214,7 @@ export default {
         { path: '/admin/utilisateurs',   label: 'Utilisateurs',   icone: 'Users'           },
         { path: '/admin/administrateurs',label: 'Administrateurs',icone: 'ShieldCheck'     },
         { path: '/admin/statistiques',   label: 'Statistiques',   icone: 'BarChart2'       },
-        { path: '/admin/publicites',     label: 'Publicités',     icone: 'Megaphone'       },
+        { path: '/admin/bandeaux',        label: 'Publicités',     icone: 'Megaphone'       },
         { path: '/admin/parametres',     label: 'Paramètres',     icone: 'Settings'        }
       ]
     }
@@ -234,7 +234,7 @@ export default {
         '/admin/utilisateurs':    'Gestion des utilisateurs',
         '/admin/administrateurs': 'Administrateurs',
         '/admin/statistiques':    'Statistiques',
-        '/admin/publicites':      'Gestion des publicités',
+        '/admin/bandeaux':         'Gestion des publicités',
         '/admin/parametres':      'Paramètres'
       }
       return titres[this.$route.path] || 'Admin'
