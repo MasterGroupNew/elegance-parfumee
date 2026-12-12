@@ -327,25 +327,43 @@ export default {
   methods: {
     afficherToast(message, succes = false) {
       this.toast = { visible: true, message, succes }
-      setTimeout(() => { this.toast.visible = false }, 3500)
+      setTimeout(() => { this.toast.visible = false }, 8000)
     },
 
     async chargerPublicites() {
       const authStore = useAuthStore()
+      this.chargement = true
+      // Délai maximum : sur l'hébergement gratuit, le serveur peut mettre ~1 min à se réveiller.
+      // Sans délai, la page tournait indéfiniment sans aucun message.
+      const controleur = new AbortController()
+      const minuteur = setTimeout(() => controleur.abort(), 25000)
+
       try {
         const response = await fetch(
           'https://luxeparfum-backend.onrender.com/api/bandeaux/list',
-          { headers: { 'Authorization': `Bearer ${authStore.token}` } }
+          { headers: { 'Authorization': `Bearer ${authStore.token}` }, signal: controleur.signal }
         )
+
         if (response.ok) {
           const data = await response.json()
           this.publicites = Array.isArray(data) ? data : data.publicites || []
+        } else if (response.status === 401 || response.status === 403) {
+          this.afficherToast('Session expirée ou accès refusé : déconnectez-vous puis reconnectez-vous en administrateur.')
+        } else if (response.status === 404) {
+          this.afficherToast('Service des bandeaux introuvable : le backend doit être mis à jour et redéployé.')
+        } else {
+          this.afficherToast(`Erreur du serveur (${response.status}). Réessayez dans un instant.`)
         }
       } catch (error) {
         console.error('Erreur:', error)
-        // « Failed to fetch » / ERR_BLOCKED_BY_CLIENT : très souvent un bloqueur de publicités
-        this.afficherToast('Chargement impossible. Si vous utilisez un bloqueur de publicités, désactivez-le pour ce site.')
+        if (error.name === 'AbortError') {
+          this.afficherToast('Le serveur met du temps à répondre (il se réveille peut-être). Patientez une minute puis rechargez la page.')
+        } else {
+          // « Failed to fetch » / ERR_BLOCKED_BY_CLIENT : très souvent un bloqueur de publicités
+          this.afficherToast('Chargement impossible. Si vous utilisez un bloqueur de publicités, désactivez-le pour ce site.')
+        }
       } finally {
+        clearTimeout(minuteur)
         this.chargement = false
       }
     },
